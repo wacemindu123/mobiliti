@@ -1,0 +1,8 @@
+fastapi
+uvicorn[standard]
+websockets
+python-multipart
+aiofiles
+httpx
+python-dotenv
+psutil
