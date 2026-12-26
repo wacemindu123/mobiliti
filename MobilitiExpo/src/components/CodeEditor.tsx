@@ -1,4 +1,4 @@
-import React, { forwardRef, useState, useCallback } from 'react';
+import React, { forwardRef, useState, useCallback, useMemo } from 'react';
 import {
   View,
   TextInput,
@@ -43,9 +43,11 @@ const CodeEditor = forwardRef<TextInput, CodeEditorProps>(
       [onChange]
     );
 
-    const getHighlightedCode = () => {
-      return SyntaxHighlighter.highlight(code, language);
-    };
+    // Kept between renders: moving the cursor also renders this component
+    const highlightedCode = useMemo(
+      () => SyntaxHighlighter.highlight(code, language),
+      [code, language]
+    );
 
     return (
       <ScrollView
@@ -64,7 +66,7 @@ const CodeEditor = forwardRef<TextInput, CodeEditorProps>(
 
           <View style={styles.codeContainer}>
             <View style={styles.highlightLayer} pointerEvents="none">
-              {getHighlightedCode()}
+              {highlightedCode}
             </View>
 
             <TextInput
