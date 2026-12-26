@@ -63,7 +63,9 @@ async def health_check():
 async def get_system_info():
     """Get system information"""
     try:
-        cpu_percent = psutil.cpu_percent(interval=1)
+        # Takes a full second, so run it off the event loop: on it, every other
+        # request and open terminal froze meanwhile.
+        cpu_percent = await asyncio.to_thread(psutil.cpu_percent, interval=1)
         memory = psutil.virtual_memory()
         disk = psutil.disk_usage('/')
         
