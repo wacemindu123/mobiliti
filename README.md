@@ -60,7 +60,7 @@ pip install -r requirements.txt
 1. Start the backend server:
 ```bash
 cd backend
-python main.py
+python src/main.py
 ```
 
 2. Start the Expo development server:
@@ -89,17 +89,15 @@ mobiliti/
 │   └── package.json      # Dependencies
 │
 └── backend/              # FastAPI backend server
-    ├── main.py          # Server entry point
-    ├── terminal.py      # Terminal WebSocket handler
-    ├── git_operations.py # Git functionality
+    ├── src/main.py      # The whole server: files, terminal, Git
     └── requirements.txt # Python dependencies
 ```
 
 ## Configuration
 
 ### Backend Server
-Update `backend/main.py` with your configuration:
-- `HOST`: Server host (default: 0.0.0.0)
+Update `backend/src/main.py` with your configuration:
+- `HOST`: Server host (default: 127.0.0.1, this computer only. The server runs commands with no sign-in, so do not open it to the network)
 - `PORT`: Server port (default: 3001)
 
 ### AI Integration
