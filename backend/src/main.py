@@ -1,8 +1,6 @@
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
 import asyncio
-import subprocess
 import json
 import os
 import psutil
@@ -42,10 +40,10 @@ class ConnectionManager:
         await websocket.send_text(message)
 
     async def broadcast(self, message: str):
-        for connection in self.active_connections:
+        for connection in list(self.active_connections):
             try:
                 await connection.send_text(message)
-            except:
+            except Exception:
                 # Remove dead connections
                 self.active_connections.remove(connection)
 
@@ -88,7 +86,7 @@ async def get_system_info():
         raise HTTPException(status_code=500, detail=str(e))
 
 @app.get("/files")
-async def list_files(path: str = "."):
+def list_files(path: str = "."):
     """List files in a directory"""
     try:
         if not os.path.exists(path):
@@ -107,6 +105,8 @@ async def list_files(path: str = "."):
             })
         
         return files
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -138,6 +138,8 @@ async def execute_command(command: Dict[str, Any]):
             "stderr": stderr.decode(),
             "return_code": process.returncode
         }
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -248,6 +250,8 @@ async def trigger_deploy(deploy_config: Dict[str, Any]):
             "error": stderr.decode(),
             "return_code": process.returncode
         }
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -268,7 +272,7 @@ async def git_status():
         
         # Parse git status output
         files = []
-        for line in stdout.decode().strip().split('\n'):
+        for line in stdout.decode().splitlines():
             if line:
                 status = line[:2]
                 path = line[3:]
@@ -279,9 +283,13 @@ async def git_status():
                 })
         
         return files
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=3001)
+    # This computer only. The routes above run commands with no sign-in, so do
+    # not open this to the network until they have one.
+    uvicorn.run(app, host="127.0.0.1", port=3001)

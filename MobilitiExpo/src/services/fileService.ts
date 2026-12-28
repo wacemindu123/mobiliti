@@ -59,9 +59,9 @@ class FileService {
         fileInfos.push({
           name: item,
           path: itemPath,
-          size: info.size || 0,
+          size: info.exists ? info.size : 0,
           isDirectory: info.isDirectory || false,
-          modificationTime: info.modificationTime ? new Date(info.modificationTime * 1000) : new Date(),
+          modificationTime: info.exists && info.modificationTime ? new Date(info.modificationTime * 1000) : new Date(),
         });
       }
       

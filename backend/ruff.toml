@@ -1,0 +1,3 @@
+# E and F are the everyday mistakes. ASYNC is code that freezes the server.
+[lint]
+select = ["E4", "E7", "E9", "F", "ASYNC"]
